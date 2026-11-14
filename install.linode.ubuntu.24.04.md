@@ -1515,8 +1515,8 @@ This is setting up a private Minecraft Bedrock server. For optimal cross platfor
 
 1. Open up firewall ports:
 
-	   sudo ufw allow 19133 comment 'minecraft'
-   	   sudo ufw allow 19134 comment 'minecraft'
+       sudo ufw allow 19133 comment 'minecraft'
+       sudo ufw allow 19134 comment 'minecraft'
 
 1. Edit `/home/minecraft/minecraft/server.properties` and set the config appropriately.
 
