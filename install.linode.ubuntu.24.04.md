@@ -582,9 +582,9 @@ I picked Newark for the location.
            cd ~/workspace/code/sympa
            git fetch
            git checkout production
-           git merge 6.2.78
+           git merge 6.2.80
 
-       (where 6.2.78 is the current version)
+       (where 6.2.80 is the current version)
 
     1. Copy this whole mess over to the linode server:
 
@@ -608,8 +608,8 @@ I picked Newark for the location.
 
     1. Set the versions in the environment (subsequent shells use this to save typing):
 
-           export VER=6.2.78
-           export OLDVER=6.2.76
+           export VER=6.2.80
+           export OLDVER=6.2.78
 
     1. Make the destination directory:
 
