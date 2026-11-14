@@ -558,3 +558,127 @@ That source would be rtmp://<hostname>:1935/bcs/channel0_sub.bcs?channel=0&strea
     1. **Misc**:
         1. Default Method For Viewing Events: MJPEG
             * MP4 doesn't work as well on mobile.
+
+### TopoDome TD-J10A
+
+#### Notes
+
+1. These are replacements for the Reolink Argus Eco cameras, which:
+   1. Proved unreliable with the bridge software.
+   1. Would drain down their batteries when the IR lights were on, sometimes to the point of turning off.
+
+1. You have to do initial setup with the CamHipro app via bluetooth (so set it up on the desk first).
+
+#### Camera Config
+
+1. Open the app and add the camera, then go through the setup.
+
+1. Once connected to the network, go into the router, set a static IP reservation and set up forward and reverse DNS.
+
+1. Go into the app, go to settings (gear icon), choose "Device Information", tap "check for updates" at the bottom, and let it update.
+
+1. Then connect to it at http://<camera name>
+    1. Click "PC View"
+    1. Then click "Settings" and configure as follows:
+       1. Under **Video**:
+           1. **Under Video settings**:
+               1. **Video Format**: 60Hz
+               1. **Video Coding**: H264 mainprofile
+           1. **First stream**:
+               1. **Bit rate**: 1280
+               1. **Maximum frame rate**: 15fps
+               1. **Key frame interval**: 60
+               1. **Bit rate control**: VBR
+               1. **Image quality**: 1
+           1. **Second stream**:
+               1. **Bit rate**: 512
+               1. **Maximum frame rate**: 15fps
+               1. **Key frame interval**: 60
+               1. **Bit rate control**: VBR
+               1. **Image quality**: 1
+           1. Click **Apply**
+       1. Under **OSD set**:
+           1. **Time Stamp**: Off
+           1. **Time Show**: doesn't matter
+           1. **Camera name**: Off
+           1. **Camera Show**: doesn't matter
+           1. **Camera name** (text box): set the camera name
+           1. Click **Apply**
+       1. Under **Image**:
+           1. **WDR**: On
+           1. **WDR Value**: 15
+           1. **Aemode**: Outdoor
+           1. **Imgmode**: Illuminance
+           1. **Night Vision Mode**: Normal
+           1. **IR LED COntrol**: Auto
+           1. **Shutter**: 2000
+           1. **IRCut**: 500
+           1. Click **Apply**
+       1. Under **Audio**:
+           1. **Audio Type**: G711
+           1. **Audio Settings**: On (both streams)
+           1. **Audio Input**: MIC
+           1. **Input volume**: 80
+           1. **Output volume**: 95
+           1. Click **Apply**
+    1. Under **Network**:
+        1. **Network**:
+            1. **IP Configuration Type**: DHCP
+            1. **DNS Configuration Type**: From DHCP Server
+            1. **HTTP & RTSP**:
+                1. **HTTP Port Number**: 80
+                1. **RTSP Port**: 554
+                1. **RTSP Permission check**: Off
+                    * Given a choice between cleartext credentials allowing for reconfiguration and compromise and someone being able to see the streams from these cameras, I'll take the latter.
+                1. Click **Apply**
+        1. **Wireless**: Leave this alone. We configured it via the app.
+        1. **DDNS**: Everything should be off
+        1. **ONVIF**: Off. Not using it now. Click **Apply**
+        1. **P2P**: Off. Not using it now. Click **Apply**
+            * NOTE: This disables in the app.
+    1. Under **Alarm**:
+        1. Turn everything off in all sub menus. Cameras will just stream and we'll do all alarm processing on the server. Make sure to **Clear List**, then **Apply** in the **schedule** tab.
+    1. Under **Advanced**:
+        1. Under **User**: Do nothing, we set this via the app already.
+        1. Under **Auto snap**: Turn everything off (**Clear List**, then **Apply**).
+        1. Under **Timer record**: Turn everything off.
+           1. **Whether to open Record:**: Off
+           1. **Clear List**.
+           1. **Apply**.
+        1. Under **Email**: Leave everything unconfigured, as we're not using it.
+        1. Under **FTP**: Leave everything unconfigured, as we're not using it.
+        1. Under **Terminal**: Turn everything off, as we're not using it.
+        1. Under **485Set**: Leave everything unconfigured, as we're not using it.
+        1. Under **Restart Timer**: Turn if off and click **Apply**.
+        1. Under **Cloud Setting**: Turn if off and click **Apply**.
+    1. Under **System**:
+        1. Under **Time**: Confirm the NTP settings and timezone.
+        1. Under **Initialize**: Leave alone. Nothing to see here.
+        1. Under **Device Information**: Leave alone. It's read only anyway.
+
+#### Zoneminder Config
+
+(Note that you can clone existing configs and modify)
+
+1. Add the camera in Zoneminder as follows (only non-default values are noted):
+    1. **General**:
+        1. **Function**: Modect
+        1. **Reference Image Blend**: 12.5% (Outdoor)
+        1. **Alarm Reference Image Blend**: 12.5%
+        1. **Groups**: All
+    1. **Source**:
+        1. **Source Path**: rtsp://camera-name:554/11
+           * replace camera-name with the camera name
+           * 11 is the main stream, 12 is the substream
+        1. **Method**: TCP
+        1. **Capture Resolution** 1920x1080
+    1. **Storage**:
+        1. **Video Writer**: Camera Passthrough
+        1. Tick the box to store audio too
+    1. **Timestamp**
+        1. **Timestamp Label Format** = `%N - %Y%m%d %I:%M:%S %p`
+        1. **Font Size** = `Extra Large`
+    1. **Buffers**
+        1. **Maximum Image Buffer Size (frames)**: 150
+        1. **Pre Event Image Count**: 5
+        1. **Alarm Frame Count**: 5
