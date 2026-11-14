@@ -974,6 +974,33 @@ download it again.
             sudo systemctl enable nvidia-resume
             sudo systemctl enable nvidia-hibernate
 
+  1. NVidia container toolkit (so I can run containers that access the GPU for compute, most notably AliceVision Meshroom and NodeODX)
+
+         wget -O- https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --no-default-keyring --keyring=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg --import
+
+         wget -O- https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+
+         sudo apt update
+
+         sudo apt install nvidia-container-toolkit
+
+     1. Configure it (first time only)
+
+            sudo nvidia-ctk runtime configure --runtime=docker
+            sudo systemctl restart docker
+
+  1. Set up NodeODX
+
+      1. Get the docker container
+
+             docker pull webodm/nodeodx:gpu
+
+      1. Let it through the firewall
+
+             sudo ufw allow from 192.168.9.0/24 to any port 3000 comment 'nodeodx'
+
+      1. Run it with the start_nodeodx wrapper script
+
 ### Laptop
 
 1. Video drivers (Quadro RTX 5000 Mobile)
