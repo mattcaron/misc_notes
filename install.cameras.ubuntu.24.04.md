@@ -395,6 +395,11 @@ box to server. Then you don't need to install the rust toolchain stuff on the se
    what MAC is has. Give it a static IP assignment on the router and reboot it.
    It should be at the new IP.
 
+1. For the first config, you need to use the app and set the password
+   to our admin password, then go in to Settings (gear icon) -> More
+   Features -> Advanced Network Settings -> Server Settings and enable
+   both HTTP and HTTPS. Save it, and then other things should work.
+
 1. Go to https://<cameraname> and login. Default username is admin with no
    password.
 
@@ -417,6 +422,8 @@ box to server. Then you don't need to install the rust toolchain stuff on the se
                 more disk usage and CPU needed for processing.
               * Turning down the FPS is also a good way to save CPU time - 15
                 and over are good enough.
+           1. Set the **Frame Rate Mode** and **Bitrate Mode** both to
+     "Constant" (if those options exist; older cameras do not have this option).
        1. **Audio and Light**
            1. **Record Audio**: On
        1. **Info**
@@ -433,7 +440,7 @@ box to server. Then you don't need to install the rust toolchain stuff on the se
    1. **Network Settings** -> **Advanced** drop down:
        1. **Enable UID**: Off
            1. We use this for the battery cameras, but not this type.
-       1. **Port Settings** click "Set Up"
+       1. **Port Settings** / **Server Settings** click "Set Up"
            1. **RTMP**: On
            1. **RTSP**: Off
                * RTMP works better.
