@@ -1106,7 +1106,7 @@ download it again.
 
   1. Install video game things from apt:
 
-         sudo apt install wine-stable playonlinux steam jstest-gtk pcsx2 gamemode protontricks wine32:i386
+         sudo apt install wine-stable playonlinux python3-pyasyncore steam jstest-gtk pcsx2 gamemode protontricks wine32:i386
 
   1. And from snap
 
@@ -1139,10 +1139,11 @@ download it again.
 
            sudo apt install dosbox-x fluidsynth fluid-soundfont-gm fluid-soundfont-gs
 
-  1. Add lutris PPA
+  1. Manually download and install lutris
 
-         sudo add-apt-repository ppa:lutris-team/lutris
-         sudo apt install lutris
+	 Get release from https://github.com/lutris/lutris/releases and
+     then dpkg -i it.
+
 
   1. Set up additional video card libraries and tools:
 
