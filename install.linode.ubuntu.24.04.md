@@ -163,6 +163,7 @@ I picked Newark for the location.
        sudo certbot --standalone certonly -d chat.mattcaron.net
        sudo certbot --standalone certonly -d chatclient.mattcaron.net
        sudo certbot --standalone certonly -d video.mattcaron.net
+       sudo certbot --standalone certonly -d joyofnerding.mattcaron.net
 
 1. Make the directories in /etc group accessible by ssl-cert and make the gid sticky
 
@@ -1494,7 +1495,39 @@ I picked Newark for the location.
 
            sudo ufw allow 10000 comment "jitsi media"
 
-## Other websites
+## Joy of Nerding
+
+1. Make an `/etc/apache2/sites-available/joyofnerding.mattcaron.net.conf` as follows:
+
+       <VirtualHost *:80>
+              ServerName joyofnerding.mattcaron.net
+              ServerAdmin matt@mattcaron.net
+
+              RewriteEngine on
+              RewriteRule ^/$  https://joyofnerding.mattcaron.net/  [R,L]
+              RewriteRule ^/(.*)$  https://joyofnerding.mattcaron.net/$1  [R,L]
+       </VirtualHost>
+
+       <VirtualHost *:443>
+              ServerName joyofnerding.mattcaron.net
+              ServerAlias mattcaron.net
+              ServerAdmin matt@mattcaron.net
+
+              SSLEngine on
+              SSLCertificateFile    /etc/ssl/private/joyofnerding.mattcaron.net/fullchain.pem
+              SSLCertificateKeyFile /etc/ssl/private/joyofnerding.mattcaron.net/privkey.pem
+
+              Include ssl_vhost_common.fragment
+
+              DocumentRoot /home/matt/public_html/joyofnerding.mattcaron.net
+       </VirtualHost>
+
+       Include ssl_config_common.fragment
+
+1. Enable it:
+
+       sudo a2ensite joyofnerding.mattcaron.net
+       sudo service apache2 reload
 
 ## Minecraft server
 
