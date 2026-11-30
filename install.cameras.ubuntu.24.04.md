@@ -2,8 +2,6 @@
 
 ## Base install and configs
 
-NOTE: This did not set up the 2 drives the same way, so the data is redundant, but we can't boot off the second drive. Needs a rebuild, likely when I move to new hardware which can process more streams more efficiently.
-
 1. Install Ubuntu server as normal from an Ubuntu server install CD. I selected
    the default option because the minimal option was... too minimal.
 
