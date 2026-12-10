@@ -1103,8 +1103,6 @@ download it again.
 
      Then get release from <https://github.com/lutris/lutris/releases> and then dpkg -i it.
 
-     And you need to set up enough filehandles so Esync works properly. See <https://github.com/lutris/docs/blob/master/HowToEsync.md>. But, basically, edit both `/etc/systemd/system.conf` and `/etc/systemd/user.conf` and set `DefaultLimitNOFILE=524288` for both of them, then reboot for the changes to take effect.
-
   1. Add users to gamemode group so they can do gamemode things
 
          sudo usermod -aG gamemode matt
