@@ -481,31 +481,19 @@ file then use it to decrypt the volume - your call.
 
 ## Things common to most machines
 
-  1. Install useful base things
+  1. Set up packages:
 
-         sudo apt install synaptic
-
-  1. After machine is up, run synaptic and:
-      1. go to settings->repositories make sure the following are enabled:
-          * main
-          * universe
-          * restricted
-          * multiverse
-          * And then have it select a close mirror (select "Other"
-            from the drop down and have it select the best mirror).
-
-      1. (or just grab sources.list from some reasonable machine)
-
-  1. Do:
+       Edit `/etc/apt/sources.list.d/ubuntu.sources` and make sure that all sections have `Components: main restricted universe multiverse` enabled (they should), then do:
 
          sudo apt update && sudo apt upgrade
+
+       To update everything.
 
   1. Install generally useful things:
 
          sudo apt install traceroute emacs emacs-goodies-el elpa-go-mode elpa-rust-mode elpa-f elpa-let-alist elpa-markdown-mode elpa-yaml-mode elpa-flycheck cpufrequtils tigervnc-viewer symlinks sysstat ifstat dstat apg whois powertop printer-driver-cups-pdf units tofrodos ntpsec unrar mesa-utils mono-runtime aspell aspell-en geeqie input-utils p7zip apt-show-versions apt-file keepassxc ipcalc iftop atop gnote tree gdisk lm-sensors ppa-purge locate gddrescue lzip lziprecover net-tools clusterssh smartmontools nvme-cli fdupes internetarchive wget apt-transport-https vorbis-tools opus-tools shutter cpu-x conky-all lsb-release snapshot
 
-  1. Firefox and Thunderbird are still snaps, and snaps suck, so
-     add the PPA and install from there.
+  1. Firefox and Thunderbird are still snaps, and snaps suck for frequently used applications (they're slow to start, are constantly updating and needing restarts, and don't integrate properly with the base OS), so stick with the offical releases from Mozzilla's PPA and install from there.
 
          sudo add-apt-repository ppa:mozillateam/ppa
 
@@ -522,6 +510,10 @@ file then use it to decrypt the volume - your call.
          ' | sudo tee /etc/apt/preferences.d/firefox
 
          sudo apt install firefox thunderbird
+
+     Then make sure the snaps are gone:
+
+         sudo snap remove firefox thunderbird
 
   1. Make ssh (server) work:
 
@@ -561,19 +553,6 @@ file then use it to decrypt the volume - your call.
             sudo ufw allow cups
             sudo ufw allow mdns
 
-  1. ntpd (for fixed machines only, for mobile, the default is fine)
-
-     1. for server, make sure to add to ufw:
-
-            sudo ufw allow ntp
-
-     1. for client
-        1. edit `/etc/ntp.conf` and comment out the "pool" lines
-
-        1. then add the line:
-
-               server router
-
   1. Add the fstab line for ramfs so I can easily mount a ramdisk whenever I
      have need of one:
 
@@ -583,26 +562,9 @@ file then use it to decrypt the volume - your call.
 
          sudo mkdir /mnt/ramfs
 
-  1. Allow normal users to read `dmesg` again.
-
-     Edit `/etc/sysctl.d/10-kernel-hardening.conf` and uncomment the following
-     line at the bottom of the file:
-
-         kernel.dmesg_restrict = 0
-
-     then do:
-
-         sudo service procps restart
-
-     To apply the change.
-
   1. Fix the too long timeout for the boot selection menu
 
-     Edit `/etc/default/grub` and add:
-
-         GRUB_RECORDFAIL_TIMEOUT=5
-
-     And change:
+     Edit `/etc/default/grub` and change
 
          GRUB_CMDLINE_LINUX_DEFAULT="splash quiet"
 
@@ -685,7 +647,7 @@ file then use it to decrypt the volume - your call.
 
   1. Make java pretty
 
-     1. Edit both `/etc/java-25-openjdk/swing.properties` and uncomment:
+     1. Edit  `/etc/java-25-openjdk/swing.properties` and uncomment:
 
             swing.defaultlaf=com.sun.java.swing.plaf.gtk.GTKLookAndFeel
 
@@ -809,7 +771,7 @@ file then use it to decrypt the volume - your call.
 
      * Make sure you have dialout perms:
 
-         sudo usermod -a -G dialout matt
+           sudo usermod -a -G dialout matt
 
 ### Publishing/media/etc. machines
 
@@ -833,7 +795,7 @@ file then use it to decrypt the volume - your call.
 
   1. Install publishing tools from apt:
 
-         sudo apt install xsane scribus scribus-template gnuplot gnuplot-mode digikam kipi-plugins okular okular-extra-backends k3b libk3b-extracodecs gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly kaffeine xine-ui libvdpau-va-gl1 mpg123 sox rhythmbox graphviz libsox-fmt-all dvdbackup dia gsfonts-x11 ubuntustudio-fonts vorbisgain clementine krita sound-juicer djvulibre-bin djvulibre-desktop pdf2djvu ubuntu-restricted-extras arandr blender tesseract-ocr mp3info libreoffice meshlab pithos handbrake mp3gain
+         sudo apt install xsane scribus scribus-template gnuplot gnuplot-mode digikam okular okular-extra-backends k3b libk3b-extracodecs gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly kaffeine xine-ui libvdpau-va-gl1 mpg123 sox rhythmbox graphviz libsox-fmt-all dvdbackup dia gsfonts-x11 ubuntustudio-fonts vorbisgain clementine krita sound-juicer djvulibre-bin djvulibre-desktop pdf2djvu ubuntu-restricted-extras arandr blender tesseract-ocr mp3info libreoffice meshlab pithos handbrake mp3gain kdenlive audacity obs-studio
 
   1. Install dvdstyler:
       1. Refs: <http://ubuntuhandbook.org/index.php/2019/05/dvdstyler-3-1-released-with-hd-videos-support-how-to-install/>
@@ -850,17 +812,6 @@ file then use it to decrypt the volume - your call.
   1. Change wodim to be suid root to limit having to sudo.
 
          sudo chmod u+s `which wodim`
-
-  1. Install Kdenlive
-
-         sudo apt install kdenlive
-
-  1. Add updated Audacity PPA
-
-     The one in the base repos is too old.
-
-         sudo add-apt-repository ppa:ubuntuhandbook1/audacity
-         sudo apt install audacity
 
   1. Add a udev rule so my Griffin Powermate works. Create `/etc/udev/rules.d/99-powermate.rules` as follows:
 
@@ -881,11 +832,6 @@ file then use it to decrypt the volume - your call.
             sudo apt install libdvd-pkg
             sudo dpkg-reconfigure libdvd-pkg
 
-  1. Install OBS Studio
-
-         sudo add-apt-repository ppa:obsproject/obs-studio
-         sudo apt install obs-studio
-
   1. Install most recent hugo
 
      Once again, snaps suck, but we don't use this very much and so the latency added is worth the convenience of it being up to date.
@@ -901,12 +847,15 @@ download it again.
 
   1. The mouse controller software
 
-         sudo add-apt-repository ppa:solaar-unifying/stable
          sudo apt install solaar
 
-  1. Steam drive
+  1. The RGB software (to turn all that stuff OFF)
 
-      1. Partition it and make a filesystem for it. Note the UUID it generated.
+         sudo apt install openrgb
+
+  1. Storage drives
+
+      1. Partition them and make a filesystems for them. Note the UUIDs it generated.
       1. Edit `/etc/fstab` and add the following lines:
 
              UUID=6f67768b-958d-4b8d-8dd8-e6c6ec2aea98 /home/matt/storage1   ext4    defaults        0       2
@@ -945,20 +894,11 @@ download it again.
 
   1. Video drivers (5070 TI)
 
-     The video drivers included in 24.04 are wrong, as is what `ubuntu-drivers install` installs. The following works.
+     Install them
 
-         sudo add-apt-repository ppa:graphics-drivers/ppa
-         sudo apt install nvidia-driver-580-open
+         sudo ubuntu-drivers install
 
-     Also, it likes to corrupt the video memory on suspend/resume. So....
-
-     1. Edit `/etc/modprobe.d/nvidia-graphics-drivers-kms.conf` and add the following lines:
-
-            options nvidia-drm fbdev=1
-            options nvidia NVreg_PreserveVideoMemoryAllocations=1
-            options nvidia NVreg_TemporaryFilePath=/var/tmp
-
-     1. Enable the following services:
+     1. Make sure the following services are enabled:
 
             sudo systemctl enable nvidia-suspend
             sudo systemctl enable nvidia-resume
@@ -966,9 +906,17 @@ download it again.
 
   1. NVidia container toolkit (so I can run containers that access the GPU for compute, most notably AliceVision Meshroom and NodeODX)
 
-         wget -O- https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --no-default-keyring --keyring=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg --import
+         wget -q -O - https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor | sudo tee /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg > /dev/null
 
-         wget -O- https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+         sudo tee nvidia-container-toolkit.sources  > /dev/null <<'EOF'
+         Types: deb
+         URIs: https://nvidia.github.io/libnvidia-container/stable/deb/amd64/
+         Suites: /
+         Components: 
+         Signed-By: /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+         EOF
+
+         sudo chmod a+r /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg /etc/apt/sources.list.d/nvidia-container-toolkit.sources
 
          sudo apt update
 
@@ -989,7 +937,7 @@ download it again.
 
              sudo ufw allow from 192.168.9.0/24 to any port 3000 comment 'nodeodx'
 
-      1. Run it with the start_nodeodx wrapper script
+      1. Run it with the `start_nodeodx` wrapper script
 
 ### Laptop
 
@@ -1087,7 +1035,7 @@ download it again.
 
   1. Install basic video game things from apt (all machines):
 
-         sudo apt install wine wine64 steam jstest-gtk gamemode protontricks wine32:i386 gcdemu dosbox-x fluidsynth fluid-soundfont-gm fluid-soundfont-gs 
+         sudo apt install wine wine64 steam jstest-gtk gamemode protontricks wine32:i386 gcdemu dosbox-x fluidsynth fluid-soundfont-gm fluid-soundfont-gs mangohud
 
   1. Install heavy things (desktops only):
 
@@ -1170,7 +1118,6 @@ download it again.
          sudo apt install taradino
          cd /usr/share/games/
          sudo ln -s ~/storage1/dosbox/drive_c/games/rott .
-         sudo update-alternatives --set rott /usr/games/rott-commercial
 
   1. Install Quake and symlink game files where expected.
 
@@ -1216,12 +1163,30 @@ download it again.
        (<https://github.com/bibendovsky/bstone>)
 
          sudo apt install libsdl2-dev
+         
+         cd ~/workspace/code/bstone
+         cmake -D CMAKE_BUILD_TYPE=Release -D CMAKE_INSTALL_PREFIX=~/workspace/code/bstone/build/install
+         cmake --build . --target install
+         cp -a build/install/bstone /home/matt/games/bin/bstone
+         
+         FIXME - the above build is broken. Fix it at some point.
 
   1. Add repo and install ECWolf (Wolfenstein 3D and Spear of Destiny source
      port)
   
-         wget -O- http://debian.drdteam.org/drdteam.gpg | sudo gpg --no-default-keyring --keyring=/usr/share/keyrings/drdteam.gpg --import
-         sudo sh -c 'echo "deb [signed-by=/usr/share/keyrings/drdteam.gpg] https://debian.drdteam.org/ stable multiverse" >> /etc/apt/sources.list.d/drdteam.list'
+         wget -q -O - http://debian.drdteam.org/drdteam.gpg | sudo gpg --dearmor | sudo tee /usr/share/keyrings/drdteam.gpg > /dev/null
+
+         sudo tee /etc/apt/sources.list.d/drdteam.sources > /dev/null <<'EOF'
+         Types: deb
+         URIs: https://debian.drdteam.org/
+         Suites: stable
+         Components: multiverse
+         Architectures: amd64
+         Signed-By: /usr/share/keyrings/drdteam.gpg
+         EOF
+
+         sudo chmod a+r /usr/share/keyrings/drdteam.gpg /etc/apt/sources.list.d/drdteam.sources
+
          sudo apt update
          sudo apt install ecwolf
 
@@ -1238,10 +1203,6 @@ download it again.
 
          sudo apt install rtcw
          sudo ln -s ~/storage1/video_games/installed/rtcw /usr/share/games/.
-
-  1. Install mangohud
-
-         sudo apt install mangohud
 
   1. Install racing wheel stuff
   
@@ -1274,7 +1235,7 @@ download it again.
             cd ~/workspace/code
             git clone https://github.com/berarma/oversteer.git
             cd oversteer
-            meson build
+            meson setup build
             cd build
             sudo ninja install
             sudo cp -a data/udev/99-thrustmaster-wheel-perms.rules /etc/udev/rules.d/.
@@ -1296,12 +1257,11 @@ download it again.
 
             sudo udevadm control --reload-rules && sudo udevadm trigger
 
-  1. Install Minecraft bedrock launcher
+  1. Install Minecraft bedrock launcher via flatpak (which includes setting up flatpak)
 
-         wget -O- https://minecraft-linux.github.io/pkg/deb/pubkey.gpg | sudo gpg --no-default-keyring --keyring=/usr/share/keyrings/minecraft-linux-pkg.gpg --import
-         echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/minecraft-linux-pkg.gpg] https://minecraft-linux.github.io/pkg/deb $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/minecraft-linux-pkg.list
-         sudo apt update
-         sudo apt install mcpelauncher-manifest mcpelauncher-ui-manifest msa-manifest
+          sudo apt install flatpak
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install flathub io.mrarm.mcpelauncher
 
 ### Random other things that may be needed on a case by case basis
 
