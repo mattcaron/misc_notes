@@ -1033,9 +1033,14 @@ download it again.
  I'm using software to emulate software (which makes more sense than software
  emulating hardware. FPGAs are for emulating hardware).
 
+  1. Add 32 bit architecture (for compatibility libs):
+
+         sudo dpkg --add-architecture i386
+         sudo apt update
+
   1. Install basic video game things from apt (all machines):
 
-         sudo apt install wine wine64 steam jstest-gtk gamemode protontricks wine32:i386 gcdemu dosbox-x fluidsynth fluid-soundfont-gm fluid-soundfont-gs mangohud
+         sudo apt install wine wine64 jstest-gtk gamemode protontricks wine32:i386 gcdemu dosbox-x fluidsynth fluid-soundfont-gm fluid-soundfont-gs mangohud steam-installer steam-devices steam-libs steam-libs-i386 steamcmd game-data-packager-runtime-libs
 
   1. Install heavy things (desktops only):
 
