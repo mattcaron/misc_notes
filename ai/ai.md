@@ -12,6 +12,7 @@ This is an aggregate set of dependencies for everything in this file. Many of th
     sudo add-apt-repository ppa:deadsnakes/ppa
     sudo apt install wget git python3.11-full python3.11-dev libgl1 libglib2.0-0 libtcmalloc-minimal4 build-essential libssl-dev libffi-dev cmake golang libclblast-dev
 
+    sudo snap install astral-uv --classic
 
 ## Stable Diffusion Web UI (Image Generation)
 
@@ -495,25 +496,31 @@ Now you can do the AI things.
    1. Click `Update Ollama Models List`
    1. Select an appropriate model for the hardware on which it is running.
 
+## AceStep 1.5
 
+Ref: <https://github.com/ACE-Music/ACE-Step-1.5>
 
+    git clone https://github.com/ACE-Step/ACE-Step-1.5.git
+    cd ACE-Step-1.5/
+    # merge in the float32 fix (see https://github.com/atlas-ocm/ACE-Step-1.5/tree/fix/cuda-dtype-env-override) so it works on my laptop (Turing GPU)
+    git checkout -b mc-fixes
+    git remote add fix_float32 https://github.com/atlas-ocm/ACE-Step-1.5.git
+    git merge fix_float32/fix/cuda-dtype-env-override
 
+    uv sync
+    # update torch be compatible with updated (local) CUDA libs
+    uv pip install --reinstall torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cu134
+    # which requires a newer torchao
+    uv pip install torchao==0.18.0
+    # add flash_attn for 20% - 30% speedup on newer hardware (Ampere+)
+    uv pip install flash_attn --no-build-isolation
 
-## Audiocraft WebUi (for music generation)
+    # this is for me so I can find things
+    ln -s .venv venv
 
-    python3.11 -m venv venv
-    source venv/bin/activate
-    pip install -r requirements.txt
-    pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
-    python3.11 webui.py
+then run with
 
-## Audiocraft webui
-
- python3.11 -m venv venv
- source venv/bin/activate
- pip install -r requirements.txt
- pip install torch torchaudio --index-url <https://download.pytorch.org/whl/cu128>
- python3.11 webui.py
+    ./start_gradio_ui.sh
 
 ## WhisperX (for generating Subtitles / Closed Captions)
 
