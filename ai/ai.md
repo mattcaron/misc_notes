@@ -531,11 +531,12 @@ then run with
     sudo apt install nvidia-cudnn
     mkdir ~/storage1/ai/whisperx
     cd ~/storage1/ai/whisperx
-    python -m venv venv
-    source venv/bin/activate
-    pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
-    pip install whisperx
-    deactivate
+    uv venv
+    uv pip install whisperx
+    uv pip install --reinstall torch torchaudio torchcodec torchmetrics torchvision --index-url https://download.pytorch.org/whl/cu134
+
+    # this is for me so I can find things
+    ln -s .venv venv
 
 And then the `subtitle_video` script will work.
 
