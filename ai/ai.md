@@ -9,22 +9,9 @@
 
 This is an aggregate set of dependencies for everything in this file. Many of them have the same dependencies, so it reduces duplication.
 
-My main box has an AMD GPU, hence the rocm stuff.
-
     sudo add-apt-repository ppa:deadsnakes/ppa
     sudo apt install wget git python3.11-full python3.11-dev libgl1 libglib2.0-0 libtcmalloc-minimal4 build-essential libssl-dev libffi-dev cmake golang libclblast-dev
 
-### Laptop specific dependencies (nVidia)
-
-### Desktop specific dependencies (AMD)
-
-    sudo apt install rocminfo
-
-## Permissions
-
-This is so the rocm utilities work. Add/sub any other users as needed.
-
-    sudo usermod -a -G render matt
 
 ## Stable Diffusion Web UI (Image Generation)
 
@@ -39,7 +26,7 @@ This is so the rocm utilities work. Add/sub any other users as needed.
 
        git clone https://github.com/AUTOMATIC1111/stable-diffusion-webui.git
        cd stable-diffusion-webui
-       git checkout v1.10.1
+       git checkout dev
 
 ### Custom setup
 
@@ -47,7 +34,7 @@ Edit `webui-user.sh` set  `python_cmd` to:
 
     python_cmd="python3.11"
 
-Because the system default python on Ubuntu 24.04 is too new.
+Because the system default python on Ubuntu 26.04 is too new.
 
 ### Setup
 
@@ -343,11 +330,6 @@ Also note that most of them don't do text very well.
          wget https://ollama.com/download/ollama-linux-amd64.tgz
          tar -xf ollama-linux-amd64.tgz
 
-  1. Optional extra package for AMD GPUs
-
-         wget https://ollama.com/download/ollama-linux-amd64-rocm.tgz
-         tar -xf ollama-linux-amd64-rocm.tgz
-
 ### Pull models with
 
     ollama pull <model>
@@ -372,38 +354,9 @@ Also note that most of them don't do text very well.
 
 ##### Installation
 
-1. Prerequisites - versions 0.5.15 and later require node22.
+1. Prerequisites - versions 0.5.15 and later require node22 which is, conveniently, available on Ubuntu 26.04.
 
-    * Cribbed from <https://deb.nodesource.com/setup_22.x> but I don't run random scripts from the internet.
-
-    1. Add key
-
-           wget -O- https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | sudo gpg --no-default-keyring --keyring=/usr/share/keyrings/nodesource.gpg --import
-
-    1. Create `/etc/apt/sources.list.d/nodesource.list` as follows:
-
-           deb [arch=amd64 signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main
-           
-    1. Create `/etc/apt/preferences.d/nsolid` as follows:
-
-           Package: nsolid
-           Pin: origin deb.nodesource.com
-           Pin-Priority: 600
-
-    1. Create `/etc/apt/preferences.d/nodejs` as follows:
-
-           Package: nodejs
-           Pin: origin deb.nodesource.com
-           Pin-Priority: 600
-
-    1. Fix perms:
-
-           sudo chmod a+r /etc/apt/sources.list.d/nodesource.list /etc/apt/preferences.d/nsolid /etc/apt/preferences.d/nodejs
-
-    1. Install it:
-
-           sudo apt update
-           sudo apt install -y nodejs
+    sudo apt install nodejs
 
 1. Make a venv for it and install it
 
@@ -435,7 +388,6 @@ Also note that most of them don't do text very well.
     Create `/etc/security/limits.d/50-matt-open-files.conf` as follows:
 
        matt soft nofile 65536
-       matt hard nofile 65536
 
     (Log off and back in to have it take effect - you can check with `ulimit -n`)
 
@@ -508,6 +460,23 @@ Now you can do the AI things.
        /set parameter num_ctx 262144
        /save <model>-bigcontext
 
+    Or, for models with huge possible contexts, like qwen4:
+
+       /set parameter num_ctx 1048576
+       /save <model>-hugecontext
+
+    Note: this above is currently broken, see:
+    <https://github.com/ollama/ollama/issues/17735>
+
+    But, as a workaround:
+
+       cat << EOF > Modelfile
+       FROM <model>
+       PARAMETER num_ctx 65536
+       EOF
+
+       ollama create <model>-64k
+
     You can check by running the `<model>-opencode` model and then checking the context size with `ollama ps`. Note that not all models support 64K contexts - some cap much lower. The above numbers are based on setting a 256K context in qwen-3.5:9b, which uses about 15GB and therefore fits in a 16GB video card.
 
 1. Install plugin for VSCode / Codium
@@ -530,128 +499,9 @@ Now you can do the AI things.
    1. Click `Update Ollama Models List`
    1. Select an appropriate model for the hardware on which it is running.
 
-## A big note on AI on AMD GPUs
 
-I've had issues where, under large workloads (big Stable Diffusion images, long running WhisperX translations), my machine would panic reboot.
 
-[It turns out, I am not alone](https://github.com/ROCm/ROCm/issues/2330).
 
-As an aside, there is [more information about this here](https://unix.stackexchange.com/questions/620072/reduce-amd-gpu-wattage).
-
-As near as I can tell, AIB partners love to "factory overclock" these cards and they work fine for their target workloads - that is, *gaming*, but AI seems to push things a little harder, which can cause issues.
-
-I'm not a big fan of overclocking things, but I love overclockers for pushing board manufacturers to use higher quality components. I tend to buy overclocking-friendly boards and then just leave them at stock frequencies - in which case they will basically last forever, because they are so overbuilt.
-
-For reference, my graphics card us an [ASRock 6900XT OC Formula](https://www.asrock.com/Graphics-Card/AMD/Radeon%20RX%206900%20XT%20OC%20Formula%2016GB/). Also, here are the [actual factory specs](https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6900-xt.html).
-
-However, in my testing, despite the P BIOS boost supposedly maxing out at 2475MHz, I checked the settings in `pp_od_clk_voltage` (see below) and it was set to *2594Mhz*! So, the driver was overclocking it by a further 119Mhz, which would explain some of the problems that I was seeing.
-
-Anyway, on to fixing things.
-
-For starters, there are a pile of settings in `/sys/class/drm/cardN/device`. Note that the card number will vary depending on your build, but it's almost always 0 or 1. There are a pile of files in there, many of which are documented [here](https://dri.freedesktop.org/docs/drm/gpu/amdgpu.html#gpu-sysfs-power-state-interfaces).
-
-There is also `/sys/kernel/debug/dri/N` (where N is the same number as in `cardN`, above), which has a pile of stuff which you can read, the most interesting of which is likely the first few lines of `amdgpu_pm_info`, which shows clocks, voltages, etc.
-
-A rough amount of testing can be achieved by setting one of the following values in `power_dpm_force_performance_level`:
-
-    auto
-    low
-    high
-    manual
-    profile_standard
-    profile_min_sclk
-    profile_min_mclk
-    profile_peak
-
-You can set it via:
-
-    echo "low" | sudo tee power_dpm_force_performance_level
-
-The default is auto, and that has my GPU hovering around 28W at idle.
-
-If I set it to low, my GPU hovers around 18W at idle.
-
-Running a WhisperX test, I find that the power consumption stays around 30W, but the performance is pretty abysmal - a transcription that takes about 50 seconds on "auto" takes around 2m 40s, which is pretty bad (as in "might as well run it on the CPU" bad.). "high" forces it high and you can see the temperatures and frequency climb, which is almost certainly going to lead the problems I've seen before.
-
-Anyway, the main reason to do this is that it's a quick test before you do something invasive and potentially dangerous. To wit - if you have a test you can run which panic reboots the machine, and you suspect it's the video card, so you set the performance level to low, run it, and it *still* reboots the machine, then nothing in this section is going to help you.
-
-However, if it does stop the crashes, and you want to proceed to adjust clock rates, then you need to "unlock" the overclocking features in the driver... and then underclock things.
-
-1. Set the feature mask to unlock overclocking
-
-   Edit `/etc/default/grub`, find the `GRUB_CMDLINE_LINUX_DEFAULT` line and add
-
-       amdgpu.ppfeaturemask=0xffffffff
-
-   to the end.
-
-   Save it, then do:
-
-       sudo update-grub
-
-   And then reboot.
-
-1. Check current settings.
-
-    Now, `/sys/class/drm/card1/device/pp_od_clk_voltage` should exist, and you can `cat` it to see settings.
-
-       OD_SCLK:
-       0: 500Mhz
-       1: 2594Mhz
-       OD_MCLK:
-       0: 97Mhz
-       1: 1000MHz
-       OD_VDDGFX_OFFSET:
-       0mV
-       OD_RANGE:
-       SCLK:     500Mhz       4000Mhz
-       MCLK:     674Mhz       1312Mhz
-
-1. Modify settings
-
-    Based on the values read above, I want to drop the P1 state OD_SCLK frequency down to AMD's stated maximum of 2475MHz, which is the ASRock's maximum stated boost frequency for this card.
-
-       echo "s 1 2475" | sudo tee pp_od_clk_voltage
-
-   Then, you need to run to actually activate the changes:
-
-       echo "c" | sudo tee pp_od_clk_voltage
-
-1. Test it
-
-   Make sure it works. At this point, a reboot clears it.
-
-1. Make them permanent
-
-   1. Create the file `/usr/bin/set_gpu_clocks` with the following content:
-
-          #!/bin/sh
-          echo "s 1 2475" > /sys/class/drm/card1/device/pp_od_clk_voltage
-          echo "c" > /sys/class/drm/card1/device/pp_od_clk_voltage
-
-       Note the lack of `sudo` here, as that is unnecessary when run at system startup as it runs as root.
-
-   1. Set the perms on it:
-
-          sudo chmod 744 /usr/bin/set_gpu_clocks
-
-   1. Create the file `/etc/systemd/system/set_gpu_clocks.service` with the following content:
-
-          [Unit]
-          Description=Set GPU clocks
-
-          [Service]
-          Type=oneshot
-          ExecStart=/usr/bin/set_gpu_clocks
-
-          [Install]
-          WantedBy=multi-user.target
-
-   1. Enable the above:
-
-          sudo systemctl enable set_gpu_clocks.service
-
-      Now the clock settings should persist across reboots.
 
 ## Audiocraft WebUi (for music generation)
 
@@ -673,7 +523,7 @@ However, if it does stop the crashes, and you want to proceed to adjust clock ra
 
 ### Basic install
 
-  The installation of nvidia-cudnn are supporting libraries for nVidia cards. If you have an AMD card, they are unnecessary, and you should compile CTranslate2-rocm as directed below. The torch / torchaudio install line is specifically for nVidia 50xx series GPUs which need the new library - other GPUs (older nVidia and all AMD) can skip that line because the default dependencies are fine.
+  The torch and torchaudio install are so it works with newer nVidia cards.
 
     sudo apt install nvidia-cudnn
     mkdir ~/storage1/ai/whisperx
@@ -685,90 +535,6 @@ However, if it does stop the crashes, and you want to proceed to adjust clock ra
     deactivate
 
 And then the `subtitle_video` script will work.
-
-### Compile the CTranslate2-rocm library (Machines with AMD GPUs only)
-
-This is a lot of work, but it is an order of magnitude faster. It replaces some of the libraries installed above as part of the installation.
-
-Also, it throws warnings like crazy, but works.
-
-#### CTranslate2-rocm howto guide
-
-<https://github.com/arlo-phoenix/CTranslate2-rocm/blob/rocm/README_ROCM.md>
-
-#### Install ROCm development files
-
-**This is for AMD GPUs**. If you're using an Nvidia GPU, this is not useful. But, then again, if you are on team green, this is likely just working for you without any special tricks.
-
-##### Dependencies
-
-**WARNING** This installs about 40GB of libraries into the system install location (typically hanging off of `/`).
-
-Note that we install version 6.2.0 here because that is what the arlo-phoenix CTranslate2 fork was compiled and tested against.
-
-This installs:
-
-1. ROCm libs from AMD repos.
-2. A bunch of compilers and supporting libraries.
-
-**NOTE** This is not exhaustive. I just documented what I needed to install in order to get things to build, but I already had a pile of things installed.
-
-1. Add signing key to list of keyrings
-
-       wget -O- https://repo.radeon.com/rocm/rocm.gpg.key | sudo gpg --no-default-keyring --keyring=/etc/apt/keyrings/rocm.gpg --import
-
-2. Set up repository file.
-
-       sudo sh -c 'echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.2 noble main" >> /etc/apt/sources.list.d/rocm.list'
-
-3. Give priority to the stuff from AMD:
-
-       sudo sh -c 'echo "Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600" > /etc/apt/preferences.d/rocm-pin-600'
-
-4. Actually install things
-
-   Most recent ROCm and compilers. Note that just installing `rocm` fails because `rocdecode` needs `mesa-amdgpu-va-drivers`, which is not installable. So, we install some smaller metapackages. We also need to uninstall the `rocminfo` that we installed above because these want a different version.
-
-       sudo apt update
-       sudo apt remove rocminfo
-       sudo apt install hipcc clang lld clang-tools-17 libstdc++-14-dev libomp-dev rocm-libs rocm-core rocm-dev rocminfo
-       
-#### Build native libs
-
-    git clone https://github.com/arlo-phoenix/CTranslate2-rocm.git --recurse-submodules
-    cd CTranslate2-rocm
-    export PYTORCH_ROCM_ARCH=gfx1030 # Works for AMD 6900XT
-
-    CLANG_CMAKE_CXX_COMPILER=clang++ CXX=clang++ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" cmake -S . -B build -DWITH_MKL=OFF -DWITH_HIP=ON -DCMAKE_HIP_ARCHITECTURES=$PYTORCH_ROCM_ARCH -DBUILD_TESTS=ON -DWITH_CUDNN=ON 
-
-    # The explicit PATH set here is so it can find `clang-offload-bundler`
-    # Set the -j number to something appropriate for your system. Mine can do 16 threads,
-    # hence the 16.
-    PATH=$PATH:/opt/rocm-6.2.0/lib/llvm/bin/ cmake --build build -- -j16
-
-#### Python install
-
-    # Bootstrap venv
-    source ~/storage1/ai/whisperx/venv/bin/activate
-    
-    # Install our compiled CTranslate glue
-    cd ~/storage1/ai/CTranslate2-rocm/python
-    pip install -r install_requirements.txt
-    python setup.py build_ext --library-dirs=../build/ --include-dirs=../include/
-    python setup.py bdist_wheel
-    pip install dist/*.whl
-
-    # deps
-    pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/rocm6.2 --force-reinstall
-
-    deactivate
-
-### Runtime Notes
-
-You need to both activate the VENV and set `LD_LIBRARY_PATH=/home/matt/storage1/ai/CTranslate2-rocm/build` (or wherever you put it) when running WhisperX, e.g.:
-
-    source /home/matt/storage1/ai/whisperx/venv/bin/activate
-    LD_LIBRARY_PATH=/home/matt/storage1/ai/CTranslate2-rocm/build whisperx
 
 ## One startup script to rule them all
 
