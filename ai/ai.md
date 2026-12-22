@@ -363,22 +363,19 @@ Also note that most of them don't do text very well.
 
        mkdir /home/matt/storage1/ai/open-webui
        cd /home/matt/storage1/ai/open-webui
-       python3.11 -m venv venv
-       source venv/bin/activate
-       pip install open-webui
+       uv venv
+       uv pip install open-webui
 
 1. Run it with
 
-       open-webui serve
+       uv run open-webui serve
 
     (or use the one script to rule them all, below)
 
 1. To update
 
       cd /home/matt/storage1/ai/open-webui
-      source venv/bin/activate
-      pip install --upgrade pip
-      pip install --upgrade open-webui
+      uv pip install --upgrade open-webui
 
 1. Update open files limits
 
