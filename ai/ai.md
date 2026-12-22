@@ -537,6 +537,14 @@ then run with
 
 And then the `subtitle_video` script will work.
 
+## Cleanup
+
+When done, do:
+
+    uv cache clean
+
+To clean up all of uv's stuff.
+
 ## One startup script to rule them all
 
 The scripts are in <https://github.com/mattcaron/ai_scripts> and handles optionally integrating Stable Diffusion with Open-Webui/Ollama (conditional as to whether SD is running), because we do so via a configuration fed via environment variables set by the scripts.
