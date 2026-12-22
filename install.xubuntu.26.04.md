@@ -898,12 +898,6 @@ download it again.
 
          sudo ubuntu-drivers install
 
-     1. Make sure the following services are enabled:
-
-            sudo systemctl enable nvidia-suspend
-            sudo systemctl enable nvidia-resume
-            sudo systemctl enable nvidia-hibernate
-
   1. NVidia container toolkit (so I can run containers that access the GPU for compute, most notably AliceVision Meshroom and NodeODX)
 
          wget -q -O - https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor | sudo tee /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg > /dev/null
