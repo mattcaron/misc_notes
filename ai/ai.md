@@ -401,10 +401,6 @@ Also note that most of them don't do text very well.
 
 1. If you get a file import error and a complaint that it "cannot handle this data type" and the uploaded file type is a PDF, try turning off PDF OCR. This means that it choked on some image in the document which is in some format that it doesn't understand and therefore can't process.
 
-#### Roo Code plugin for VSCode / Codium
-
-    codium --install-extension rooveterinaryinc.roo-cline
-
 #### Continue plugin for VSCode / Codium
 
     codium --install-extension continue.continue
