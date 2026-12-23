@@ -933,6 +933,29 @@ download it again.
 
       1. Run it with the `start_nodeodx` wrapper script
 
+  1. Install weston so we can run MCPELauncher inside a Wayland compositor.
+
+     Apparently, it doesn't like NVidia + X11.
+
+     Refs:
+
+       * <https://github.com/minecraft-linux/mcpelauncher-manifest/issues/2085>
+       * <https://github.com/minecraft-linux/mcpelauncher-manifest/issues/1997>
+       * <https://github.com/minecraft-linux/mcpelauncher-manifest/issues/1954>
+
+             sudo apt install weston
+
+     Then run it with
+
+         /bin/weston -- /usr/bin/flatpak run --branch=stable --arch=x86_64 --command=mcpelauncher-ui-qt --file-forwarding io.mrarm.mcpelauncher @@u %U @@
+
+     Note that, while this does run successfully, it isn't much fun at all, because:
+
+       1. The window can't ever be made smaller, or it crashes.
+       2. The mouse doesn't get properly captured by the window, so you're not able to spin around properly.
+
+     It ends up doing a lot better on my laptop where it can use the Intel graphics.
+
 ### Laptop
 
 1. Video drivers (Quadro RTX 5000 Mobile)
