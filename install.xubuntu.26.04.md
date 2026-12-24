@@ -933,28 +933,23 @@ download it again.
 
       1. Run it with the `start_nodeodx` wrapper script
 
-  1. Install weston so we can run MCPELauncher inside a Wayland compositor.
+  1. Install Minecraft bedrock launcher
 
-     Apparently, it doesn't like NVidia + X11.
+         wget -q -O - https://minecraft-linux.github.io/pkg/deb/pubkey.gpg | sudo gpg --dearmor | sudo tee /usr/share/keyrings/minecraft-linux-pkg.gpg > /dev/null
 
-     Refs:
+         sudo tee /etc/apt/sources.list.d/minecraft-linux-pkg.sources > /dev/null <<'EOF'
+         Types: deb
+         URIs: https://minecraft-linux.github.io/pkg/deb
+         Suites: resolute
+         Components: main
+         Signed-By: /usr/share/keyrings/minecraft-linux-pkg.gpg
+         EOF
 
-       * <https://github.com/minecraft-linux/mcpelauncher-manifest/issues/2085>
-       * <https://github.com/minecraft-linux/mcpelauncher-manifest/issues/1997>
-       * <https://github.com/minecraft-linux/mcpelauncher-manifest/issues/1954>
+         sudo chmod a+r /usr/share/keyrings/minecraft-linux-pkg.gpg /etc/apt/sources.list.d/minecraft-linux-pkg.sources
 
-             sudo apt install weston
+         sudo apt update
 
-     Then run it with
-
-         /bin/weston -- /usr/bin/flatpak run --branch=stable --arch=x86_64 --command=mcpelauncher-ui-qt --file-forwarding io.mrarm.mcpelauncher @@u %U @@
-
-     Note that, while this does run successfully, it isn't much fun at all, because:
-
-       1. The window can't ever be made smaller, or it crashes.
-       2. The mouse doesn't get properly captured by the window, so you're not able to spin around properly.
-
-     It ends up doing a lot better on my laptop where it can use the Intel graphics.
+         sudo apt install mcpelauncher-manifest mcpelauncher-ui-manifest msa-manifest
 
 ### Laptop
 
@@ -1278,12 +1273,6 @@ download it again.
         and then kick udev to reread it all:
 
             sudo udevadm control --reload-rules && sudo udevadm trigger
-
-  1. Install Minecraft bedrock launcher via flatpak (which includes setting up flatpak)
-
-          sudo apt install flatpak
-          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install flathub io.mrarm.mcpelauncher
 
 ### Random other things that may be needed on a case by case basis
 
