@@ -363,7 +363,7 @@ Also note that most of them don't do text very well.
 
        mkdir /home/matt/storage1/ai/open-webui
        cd /home/matt/storage1/ai/open-webui
-       uv venv
+       uv venv --python 3.12
        uv pip install open-webui
 
 1. Run it with
@@ -528,7 +528,7 @@ then run with
     sudo apt install nvidia-cudnn
     mkdir ~/storage1/ai/whisperx
     cd ~/storage1/ai/whisperx
-    uv venv
+    uv venv --python 3.12
     uv pip install whisperx
     uv pip install --reinstall torch torchaudio torchcodec torchmetrics torchvision --index-url https://download.pytorch.org/whl/cu134
 
