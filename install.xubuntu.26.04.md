@@ -942,6 +942,7 @@ download it again.
          URIs: https://minecraft-linux.github.io/pkg/deb
          Suites: resolute
          Components: main
+         Architectures: amd64
          Signed-By: /usr/share/keyrings/minecraft-linux-pkg.gpg
          EOF
 
